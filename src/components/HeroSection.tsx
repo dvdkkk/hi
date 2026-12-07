@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { COURSE_SUMMARY, COMPANY_INFO } from '../data/bootcampData';
 import { handlePhoneClick } from '../utils/consultation';
+import { fetchScheduleFromSheet } from '../utils/googleSheet';
 import aiChipBg from '../assets/images/ai_chip_original_bg_1785136173674.jpg';
 import { ScrollReveal } from './ScrollReveal';
 import {
@@ -24,6 +25,31 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenApplication, onOpenCalculator }) => {
+  const [liveDuration, setLiveDuration] = useState<string | null>(null);
+  const [isLoadingDuration, setIsLoadingDuration] = useState<boolean>(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchScheduleFromSheet(controller.signal)
+      .then((cellValue) => {
+        if (!controller.signal.aborted && cellValue) {
+          setLiveDuration(cellValue);
+        }
+      })
+      .catch((error) => {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.error('Failed to load live schedule from Google Sheet:', error);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingDuration(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <section id="hero" className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden w-full max-w-full">
       {/* AI Chip Tech Background Image & Edge Blending */}
@@ -109,7 +135,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenApplication, onO
                   </div>
                   <div>
                     <span className="text-xs font-medium text-gray-400 block">개강일정</span>
-                    <span className="text-sm font-bold text-white">{COURSE_SUMMARY.duration}</span>
+                    <span className="text-sm font-bold text-white block whitespace-pre-line">
+                      {isLoadingDuration ? '일정 불러오는 중...' : (liveDuration ?? COURSE_SUMMARY.duration)}
+                    </span>
                   </div>
                 </div>
 
