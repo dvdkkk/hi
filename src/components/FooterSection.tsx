@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { COMPANY_INFO } from '../data/bootcampData';
-import { handlePhoneClick } from '../utils/consultation';
 import { Phone } from 'lucide-react';
 import { KLogoIcon } from './KLogoIcon';
 import { PrivacyModal } from './PrivacyModal';
 import { TermsModal } from './TermsModal';
+import { CONSULTATION_URL, handlePhoneClick } from '../utils/navigation';
 
 export const FooterSection: React.FC = () => {
   const [modalType, setModalType] = useState<'terms' | 'privacy' | null>(null);
@@ -34,10 +34,12 @@ export const FooterSection: React.FC = () => {
             <div className="flex items-center gap-3 text-white font-black text-lg">
               <Phone className="w-5 h-5 text-[#c5a47e]" />
               <a
-                href={`tel:${COMPANY_INFO.phone}`}
+                href={CONSULTATION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={(e) => handlePhoneClick(e, COMPANY_INFO.phone)}
                 className="hover:text-[#c5a47e] transition-colors cursor-pointer"
-                title={`문의 전화 (${COMPANY_INFO.phone})`}
+                title={`전화 문의 ${COMPANY_INFO.phone} (PC: 상담신청 / 모바일: 전화연결)`}
               >
                 {COMPANY_INFO.phone}
               </a>
